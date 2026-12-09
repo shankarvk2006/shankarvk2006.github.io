@@ -1,3 +1,5 @@
+![Shankar VK — Robotics & Automation Engineering](GitHub%20Robotics%20%26%20Engineering%20Projects.png)
+
 # Hi, I'm Shankar VK 👋
 
 ### Robotics & Automation Engineering Student | Aspiring Robotics & Automation Engineer
