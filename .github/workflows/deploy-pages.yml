@@ -24,9 +24,9 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Extract portfolio package
+      - name: Extract website package
         run: |
-          mkdir -p dist
+          mkdir dist
           unzip -q portfolio-site.zip -d dist
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
