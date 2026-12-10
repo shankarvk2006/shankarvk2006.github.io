@@ -24,10 +24,14 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Extract portfolio package
+        run: |
+          mkdir -p dist
+          unzip -q portfolio-site.zip -d dist
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: dist
   deploy:
     needs: build
     environment:
