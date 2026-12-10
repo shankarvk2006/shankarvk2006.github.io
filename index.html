@@ -36,6 +36,41 @@
 @media(max-width:760px){.stage{height:390px;min-height:390px}.robot-arm{scale:.9}.stage .hud.a{left:3%;top:4%}.stage .hud.b{right:3%;bottom:4%}}
 @media(prefers-reduced-motion:reduce){.robot-arm{animation:none}}
 
+
+/* Portfolio-wide motion pass */
+@keyframes floatSoft{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@keyframes orbitSpin{to{transform:rotateX(66deg) rotateZ(360deg)}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 14px #67f0d122}50%{box-shadow:0 0 32px #67f0d177}}
+@keyframes projectBob{0%,100%{translate:0 0;rotate:-2deg}50%{translate:0 -9px;rotate:3deg}}
+@keyframes gridDrift{to{background-position:44px 44px}}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.16;background-image:linear-gradient(#67f0d10c 1px,transparent 1px),linear-gradient(90deg,#67f0d10c 1px,transparent 1px);background-size:44px 44px;animation:gridDrift 18s linear infinite}
+.stage:after{animation:orbitSpin 24s linear infinite}
+.stage-ring{animation:orbitSpin 15s linear infinite reverse}
+.robot-arm{animation:floatSoft 4.8s ease-in-out infinite,glowPulse 5s ease-in-out infinite}
+.arm-link,.arm-joint,.finger{transform-style:preserve-3d}
+.quote{animation:floatSoft 7s ease-in-out infinite}
+.quote:before{animation:orbitSpin 30s linear infinite}
+.tech-card{transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+.tech-card:hover{transform:translateY(-9px) rotateX(5deg) rotateY(-5deg);box-shadow:0 24px 55px #0007,0 0 25px #67f0d11a}
+.tech-icon>*{animation:projectBob 5s ease-in-out infinite}
+.gear{animation:orbitSpin 12s linear infinite}
+.chip{animation:floatSoft 4s ease-in-out infinite}
+.data-orb{animation:orbitSpin 10s linear infinite,glowPulse 4s ease-in-out infinite}
+.sensor{animation:floatSoft 4.5s ease-in-out infinite}
+.project{perspective:900px;transform-style:preserve-3d;transition:background .35s,padding .35s}
+.project:hover{background:linear-gradient(90deg,#67f0d10b,transparent);padding-left:16px;padding-right:16px}
+.project-visual>*{animation:projectBob 4.2s ease-in-out infinite}
+.exo{animation:orbitSpin 13s linear infinite}
+.drone{animation:floatSoft 3.6s ease-in-out infinite,orbitSpin 18s linear infinite}
+.arm-mini{animation:projectBob 4s ease-in-out infinite}
+.event{transition:transform .35s}.event:hover{transform:translateX(9px)}
+.event:before{animation:glowPulse 2.8s ease-in-out infinite}
+.ticker span{transition:transform .3s,color .3s}.ticker span:hover{transform:translateY(-4px);color:var(--mint)}
+.btn,.pill{transition:transform .25s,box-shadow .25s}.btn:hover,.pill:hover{transform:translateY(-3px);box-shadow:0 10px 28px #67f0d133}
+.reveal{will-change:opacity,transform}
+@media(max-width:760px){.stage{overflow:hidden}.robot-arm{animation:floatSoft 5s ease-in-out infinite}.project:hover{padding-left:0;padding-right:0}}
+@media(prefers-reduced-motion:reduce){body:before,.stage:after,.stage-ring,.robot-arm,.quote,.quote:before,.tech-icon>*,.gear,.chip,.data-orb,.sensor,.project-visual>*,.exo,.drone,.arm-mini,.event:before{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -67,6 +102,18 @@
 </main><footer class="wrap footer"><span>© <span id="year"></span> Shankar VK</span><span>Designed with intent · <a href="#home">Back to top ↑</a></span></footer>
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
+
+/* Pointer-driven 3D tilt for touch and mouse across interactive portfolio elements */
+document.querySelectorAll('.tech-card,.project,.quote').forEach(card=>{
+ let active=false;
+ card.addEventListener('pointermove',e=>{
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  if(card.classList.contains('tech-card'))card.style.transform='translateY(-6px) rotateX('+(-y*8)+'deg) rotateY('+(x*9)+'deg)';
+ });
+ card.addEventListener('pointerleave',()=>{card.style.transform=''});
+});
+
 
 const heroStage=document.querySelector('.stage'),heroArm=document.querySelector('.robot-arm');
 if(heroStage&&heroArm){let dragging=false,px=0,py=0,rx=8,ry=-22;const paintArm=()=>{heroArm.style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg) translateY(-4px)'};heroStage.style.touchAction='pan-y';heroStage.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;py=e.clientY;heroStage.setPointerCapture?.(e.pointerId)});heroStage.addEventListener('pointermove',e=>{if(!dragging)return;ry+=(e.clientX-px)*.5;rx=Math.max(-25,Math.min(25,rx+(e.clientY-py)*.35));px=e.clientX;py=e.clientY;paintArm()});['pointerup','pointercancel','lostpointercapture'].forEach(n=>heroStage.addEventListener(n,()=>dragging=false));addEventListener('scroll',()=>{const r=heroStage.getBoundingClientRect();heroArm.style.setProperty('--scroll-turn',Math.max(-1,Math.min(1,(innerHeight-r.top)/(innerHeight+r.height)))*14+'deg')},{passive:true});paintArm()}
